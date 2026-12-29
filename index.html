@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<script>
+  (function() {
+    var GA_ID = 'G-1EEQ57ZPGV';
+    var isLocalDev = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+    if (isLocalDev) return;
+    try { if (/[?&]no_ga=0/.test(location.search)) localStorage.removeItem('no_ga'); if (/[?&]no_ga=1/.test(location.search)) localStorage.setItem('no_ga', '1'); if (localStorage.getItem('no_ga') === '1') return; } catch (e) {}
+    var gaQ = new URLSearchParams(location.search); if (gaQ.get('obs') === '1' || gaQ.get('panel') === '1' || gaQ.get('no_ga') === '1') return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', GA_ID);
+    document.addEventListener('click', function(e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href*="booth.pm"]:not([href*="/search"])') : null;
+      if (!a) return;
+      gtag('event', 'booth_click', { link_url: a.href, link_id: a.id || '', link_text: (a.textContent || '').trim().slice(0, 40) });
+    });
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="棒針編みの編み図を作る無料ツール。かけ目・2目一度・縄編みなどの記号をマス目に置くだけ。目数が合わない段を知らせ、くり返し模様も並べられます。編み込みの色分け、A4の印刷、PNG保存に対応。登録不要。">
+<link rel="canonical" href="https://uuhai0625.github.io/boubari-amizu/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="棒針の編み図メーカー|無料で編み図を作成・印刷">
+<meta property="og:description" content="棒針編みの編み図を作る無料ツール。かけ目・2目一度・縄編みなどの記号をマス目に置くだけ。目数が合わない段を知らせ、くり返し模様も並べられます。編み込みの色分け、A4の印刷、PNG保存に対応。登録不要。">
+<meta property="og:url" content="https://uuhai0625.github.io/boubari-amizu/">
+<meta property="og:image" content="https://uuhai0625.github.io/boubari-amizu/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>棒針の編み図メーカー|無料で編み図を作成・印刷</title>
+<style>
+  :root {
+    --bg: #f3f5fa;
+    --panel: #ffffff;
+    --border: #d9deea;
+    --field-border: #5f6780;
+    --text: #20222c;
+    --muted: #525a6e;
+    --accent: #2f5aa8;
+    --accent-dark: #1f3f7a;
+    --soft: #e8effb;
+    --ng: #b3261e;
+    --locked: #b9c3d8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { background: var(--accent-dark); color: #fff; padding: 24px 20px 18px; text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: 1.35rem; }
+  header p { margin: 0; font-size: .9rem; }
+  main { max-width: 1180px; margin: 0 auto; padding: 22px 16px 50px; }
+  main > * { min-width: 0; }
+  .layout { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); grid-template-areas: "set pv" "img pv" "edit pv"; column-gap: 18px; align-items: start; }
+  .layout > * { min-width: 0; }
+  #img-card { grid-area: img; } #set-card { grid-area: set; } #edit-card { grid-area: edit; }
+  #pv-card { grid-area: pv; position: sticky; top: 12px; }
+  section.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  section.card h2 { margin: 0 0 6px; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .desc { color: var(--muted); font-size: .84rem; margin: 0 0 12px; }
+  .fine { color: var(--muted); font-size: .8rem; margin: 8px 0 0; }
+  .badge { display: inline-block; font-size: .7rem; padding: 2px 8px; border-radius: 999px; background: #fff1cc; color: #7a5600; font-weight: bold; }
+  .hidden { display: none !important; }
+  label.field, div.field { display: block; margin-bottom: 12px; }
+  .lbl { font-size: .85rem; font-weight: bold; display: block; }
+  .hint { font-size: .78rem; color: var(--muted); font-weight: normal; display: block; margin-top: 2px; }
+  select, input[type=number] { margin-top: 5px; min-height: 44px; border: 1px solid var(--field-border); border-radius: 8px; font-size: 1rem; font-family: inherit; background: #fff; color: var(--text); width: 100%; padding: 8px 10px; }
+  input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); }
+  .chk { display: flex; gap: 8px; align-items: flex-start; font-size: .86rem; margin: 6px 0 10px; cursor: pointer; }
+  .chk input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--accent); flex: none; }
+  .seg { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .seg label { min-height: 44px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--field-border); border-radius: 8px; padding: 6px 12px; font-size: .86rem; cursor: pointer; background: #fff; }
+  .seg label.on { border-color: var(--accent); background: var(--soft); font-weight: bold; }
+  .seg label:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+  fieldset.plain { border: none; padding: 0; margin: 0 0 12px; min-width: 0; }
+  fieldset.plain legend { font-size: .85rem; font-weight: bold; padding: 0; margin-bottom: 5px; }
+  .row2 { display: flex; gap: 12px; }
+  .row2 > * { flex: 1; min-width: 0; }
+  .drop { display: block; position: relative; border: 2px dashed var(--locked); border-radius: 12px; padding: 22px 14px; text-align: center; background: #fafbfe; cursor: pointer; }
+  .drop.over { border-color: var(--accent); background: var(--soft); }
+  .drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn { min-height: 44px; padding: 9px 16px; border-radius: 8px; font-size: .88rem; cursor: pointer; border: 1px solid var(--field-border); background: #fff; color: var(--text); font-family: inherit; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: bold; }
+  .btn.small { min-height: 40px; padding: 6px 12px; font-size: .82rem; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn:focus-visible, a:focus-visible, .pal button:focus-visible, select:focus-visible, input[type=range]:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+  .status { font-size: .82rem; color: var(--muted); margin-top: 6px; min-height: 1.2em; }
+  .status.err { color: var(--ng); font-weight: bold; }
+  .pv-wrap { border: 1px solid var(--border); border-radius: 8px; background: #e4e8f1; overflow: auto; max-height: max(320px, calc(100vh - 300px)); }
+  .pv-empty { padding: 40px 16px; text-align: center; color: var(--muted); font-weight: bold; margin: 0; }
+  .mode-note { font-size: .82rem; margin: 0 0 6px; color: var(--accent-dark); font-weight: bold; min-height: 1.2em; }
+  .pv-wrap canvas { display: block; margin: 0 auto; }
+  .pv-wrap canvas.paint { cursor: crosshair; touch-action: none; }
+  .sum { font-size: .86rem; margin: 0 0 8px; font-weight: bold; color: var(--accent-dark); }
+  .pal { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 8px; }
+  .pal button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; font-family: inherit; font-size: .8rem; text-align: left; color: var(--text); }
+  .pal button.on { border: 2px solid var(--accent); background: var(--soft); }
+  .sw { width: 26px; height: 26px; border-radius: 4px; border: 1px solid rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: .85rem; flex: none; }
+  table.list { border-collapse: collapse; width: 100%; font-size: .84rem; }
+  table.list th { white-space: nowrap; }
+  table.list th, table.list td { border-bottom: 1px solid var(--border); padding: 6px 6px; text-align: left; vertical-align: middle; }
+  table.list td.num { text-align: right; white-space: nowrap; }
+  table.list select { min-height: 40px; margin: 0; padding: 4px 6px; font-size: .84rem; }
+  .list-wrap { overflow-x: auto; }
+  .guide { font-size: .88rem; }
+  .guide h3 { font-size: .95rem; margin: 14px 0 4px; }
+  .guide ul, .guide ol { padding-left: 1.3em; margin: 6px 0; }
+  .guide li { margin: 4px 0; }
+  .guide table { border-collapse: collapse; font-size: .84rem; margin: 6px 0; }
+  .guide th, .guide td { border: 1px solid var(--border); padding: 4px 8px; text-align: left; }
+  .locked-panel { border: 1px dashed var(--locked); border-radius: 10px; padding: 16px; text-align: center; color: var(--muted); background: #fafbfe; }
+  .locked-panel .lead { color: var(--text); font-weight: bold; }
+  .locked-panel .feat-list { text-align: left; max-width: 620px; margin: 10px auto; font-size: .85rem; padding-left: 1.2em; }
+  .buy-btn { display: inline-block; margin-top: 8px; background: var(--accent-dark); color: #fff; font-weight: bold; padding: 11px 22px; border-radius: 999px; text-decoration: none; font-size: .9rem; }
+  footer { max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; font-size: .8rem; color: var(--muted); }
+  footer a { color: var(--muted); }
+  #printArea { display: none; }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "set" "pv" "img" "edit"; }
+    #symPal, #colPal { display: flex; overflow-x: auto; padding: 3px 3px 8px; }
+    #symPal button, #colPal button { flex: none; }
+    #set-card, #pv-card { margin-bottom: 10px; }
+    #pv-card { position: static; }
+    .pv-wrap { max-height: 60vh; }
+  }
+  @media (max-width: 600px) {
+    .row2 { flex-direction: column; gap: 0; }
+    section.card { padding: 16px 12px; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 8mm; }
+    body.printing > * { display: none !important; }
+    body.printing > #printArea { display: block !important; }
+    #printArea img { display: block; width: 194mm; height: 275mm; page-break-after: always; break-after: page; }
+    #printArea img:last-child { page-break-after: auto; break-after: auto; }
+  }
+  .cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 4px 10px; margin-top: 8px; }
+  .cols label { display: flex; align-items: center; gap: 6px; min-height: 36px; font-size: .8rem; cursor: pointer; }
+  .cols input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+  .cols i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0,0,0,.35); flex: none; }
+  .btn:focus-within { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+  .pv-wrap canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  details.box { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+  details.box summary { cursor: pointer; font-size: .86rem; font-weight: bold; min-height: 32px; display: list-item; }
+  .warn { font-size: .84rem; background: #fff6dc; border: 1px solid #e2c56a; border-radius: 8px; padding: 8px 12px; margin: 0 0 8px; color: #5b4300; }
+  input[type=color] { width: 52px; height: 44px; padding: 2px; border: 1px solid var(--field-border); border-radius: 8px; background: #fff; }
+  input[type=text] { min-height: 44px; border: 1px solid var(--field-border); border-radius: 8px; font-size: 1rem; font-family: inherit; padding: 8px 10px; min-width: 0; width: 150px; }
+</style>
+<!--ANSHIN_CSS_START--><style>:root{--anshin-w:1148px;--anshin-pad:16px}.anshin-strip,.anshin{box-sizing:border-box;width:min(var(--anshin-w),calc(100% - 2 * var(--anshin-pad)));margin-left:auto;margin-right:auto}.anshin-strip{list-style:none;margin-top:10px;margin-bottom:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:.8rem;line-height:1.5}.anshin-strip li{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border:1px solid rgba(20,120,90,.45);border-radius:999px;background:rgba(20,120,90,.07)}.anshin-strip li.anshin-more{border:0;background:none;padding:3px 2px}.anshin-strip a,.anshin a{color:inherit}.anshin{margin-top:18px;margin-bottom:18px;padding:14px 18px;border:1px solid rgba(20,120,90,.45);border-radius:10px;background:rgba(20,120,90,.05);font-size:.86rem;line-height:1.7}.anshin h2{font-size:1rem;margin:0 0 6px}.anshin p{margin:0 0 6px}.anshin ul{margin:0;padding-left:1.2em}.anshin li{margin:3px 0}.anshin details{margin-top:6px}.anshin summary{cursor:pointer;font-weight:bold}.anshin .anshin-meta{margin:8px 0 0;font-size:.8rem;opacity:.85}@media print{.anshin,.anshin-strip{display:none!important}}</style><!--ANSHIN_CSS_END-->
+<!--UPSELL_CSS_START--><style>.upsell-top{box-sizing:border-box;width:min(var(--anshin-w,880px),calc(100% - 2 * var(--anshin-pad,16px)));margin:12px auto 0;font-size:.85rem;line-height:1.6}.upsell-top a{color:inherit}.upsell-assure{list-style:none;margin:12px 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px;font-size:.8rem;line-height:1.5}.upsell-assure li{padding:3px 10px;border:1px solid rgba(20,120,90,.45);border-radius:12px;background:rgba(20,120,90,.06)}.upsell-terms{margin:8px 0 0;font-size:.78rem;line-height:1.6;opacity:.85}.upsell-toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9999;box-sizing:border-box;width:min(520px,calc(100% - 24px));padding:14px 56px 14px 16px;border-radius:12px;background:#fff;color:#222;border:1px solid #c9c2d6;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:.88rem;line-height:1.6}.upsell-toast p{margin:0 0 6px;font-weight:bold}.upsell-toast ul{margin:0 0 10px;padding-left:1.2em}.upsell-toast li{margin:2px 0}.upsell-toast .upsell-note{display:block;margin-top:6px;font-size:.75rem;color:#555}.upsell-toast .upsell-go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:#c9283e;color:#fff;font-weight:bold;text-decoration:none}.upsell-toast.upsell-calm .upsell-go{background:#3f4a63}.upsell-toast .upsell-go:focus-visible,.upsell-toast .upsell-x:focus-visible{outline:3px solid #2560c4;outline-offset:2px}.upsell-toast .upsell-x{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#555;font-size:1.3rem;line-height:1;cursor:pointer}.upsell-inline{white-space:nowrap;color:inherit;text-decoration:underline;text-underline-offset:2px}@media print{.upsell-top,.upsell-assure,.upsell-terms,.upsell-toast,.upsell-inline{display:none!important}}</style><!--UPSELL_CSS_END-->
+<!--JSONLD_START--><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"棒針の編み図メーカー(無料で編み図作成)","url":"https://uuhai0625.github.io/boubari-amizu/","description":"棒針編みの編み図を作る無料ツール。かけ目・2目一度・縄編みなどの記号をマス目に置くだけ。目数が合わない段を知らせ、くり返し模様も並べられます。編み込みの色分け、A4の印刷、PNG保存に対応。登録不要。","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"author":{"@type":"Person","name":"uuhai0625","url":"https://uuhai0625.github.io/"}}</script><!--JSONLD_END-->
+</head>
+<body>
+
+<header>
+  <h1>棒針の編み図メーカー(無料で編み図作成)</h1>
+  <p>マス目に編み目の記号を置いて、棒針編みの編み図を作ります。目数が合わない段があると知らせます。登録不要・スマホでも使えます</p>
+</header>
+<!--ANSHIN_STRIP_START-->
+<ul class="anshin-strip" aria-label="データの扱い">
+  <li><span aria-hidden="true">✓</span> 入力内容はこの端末の中だけで処理</li>
+  <li><span aria-hidden="true">✓</span> 登録・ログイン不要</li>
+  <li><span aria-hidden="true">✓</span> 仕組みを公開中</li>
+  <li class="anshin-more"><a href="#anshin">データの扱いをくわしく</a></li>
+</ul>
+<!--ANSHIN_STRIP_END-->
+<!--UPSELL_TOP_START--><p class="upsell-top no-print" id="upsellTop">このページは無料のまま使えます。機能を増やしたい方は <a href="#pro-section">買い切り版(¥300・1回払い)<span aria-hidden="true"> ↓</span></a></p><!--UPSELL_TOP_END-->
+
+<main>
+<div class="layout">
+
+  <section class="card" id="set-card">
+    <h2>① 記号と糸の色を選ぶ</h2>
+    <fieldset class="plain">
+      <legend>何をかく?</legend>
+      <div class="seg" id="modeSeg">
+        <label class="on"><input type="radio" name="mode" value="sym" checked> 記号</label>
+        <label><input type="radio" name="mode" value="col"> 糸の色</label>
+      </div>
+    </fieldset>
+    <div class="pal" id="symPal" role="group" aria-label="編み目の記号"></div>
+    <p class="fine" id="symHint">まちがえたマスは「表目」を置くと元に戻ります。「目なし」は、減らした後などの編まないマスです。</p>
+    <div id="colBox" class="hidden">
+      <p class="fine">色を消す時は「地の糸」をぬります。</p>
+      <div class="pal" id="colPal" role="group" aria-label="糸の色"></div>
+      <label class="field" style="margin-top:10px;"><span class="lbl">選んだ色を変える</span><input type="color" id="inCol" value="#ffffff"></label>
+    </div>
+    <label class="chk" style="margin-top:12px;"><input type="checkbox" id="optBlank"> <span>表目を空白のマスにする<span class="hint">表目が多い編み図は、空白の方が見やすくなります</span></span></label>
+  </section>
+
+  <section class="card" id="img-card">
+    <h2>② 大きさと編み方</h2>
+    <div class="row2">
+      <label class="field"><span class="lbl">目数(横)</span><input type="number" id="inW" min="2" max="40" step="1" value="20" inputmode="numeric"></label>
+      <label class="field"><span class="lbl">段数(縦)</span><input type="number" id="inH" min="2" max="50" step="1" value="20" inputmode="numeric"></label>
+    </div>
+    <span class="hint" id="sizeHint" style="margin:-6px 0 12px;"></span>
+    <fieldset class="plain">
+      <legend>編み方</legend>
+      <div class="seg" id="waySeg">
+        <label class="on"><input type="radio" name="way" value="flat" checked> 往復編み(平ら)</label>
+        <label><input type="radio" name="way" value="round"> 輪編み</label>
+      </div>
+    </fieldset>
+    <div class="row2">
+      <label class="field"><span class="lbl">ゲージ: 10cmの目数</span><input type="number" id="inGs" min="4" max="80" step="0.5" value="22" inputmode="decimal"></label>
+      <label class="field"><span class="lbl">ゲージ: 10cmの段数</span><input type="number" id="inGr" min="4" max="120" step="0.5" value="30" inputmode="decimal"></label>
+    </div>
+    <span class="hint" style="margin:-6px 0 12px;">マスの縦横の比と、できあがりの大きさの目安に使います</span>
+    <label class="field"><span class="lbl">編み図の名前(なくてもよい)</span><input type="text" id="inName" maxlength="30" style="width:100%;margin-top:5px;" placeholder="例: 縄編みのマフラー"></label>
+    <div class="btn-row" style="margin-top:0;">
+      <button type="button" class="btn small" id="sampleLace">見本: 透かし模様</button>
+      <button type="button" class="btn small" id="sampleCable">見本: 縄編み</button>
+      <button type="button" class="btn small" id="sampleColor">見本: 編み込み</button>
+      <button type="button" class="btn small" id="clearBtn">全部消す</button>
+    </div>
+    <div class="status" id="sizeSt" role="status"></div>
+  </section>
+
+  <section class="card" id="pv-card">
+    <h2>編み図</h2>
+    <p class="mode-note" id="modeNote"></p>
+    <p class="sum" id="sum"></p>
+    <div class="btn-row" style="margin:0 0 8px;">
+      <button type="button" class="btn small" id="undoBtn" disabled>1つ戻す</button>
+      <button type="button" class="btn small" id="redoBtn" disabled>やり直す</button>
+      <button type="button" class="btn small" id="zoomOut" aria-label="縮小">−</button>
+      <button type="button" class="btn small" id="zoomIn" aria-label="拡大">+</button>
+      <span class="seg" id="handSeg" role="radiogroup" aria-label="編み図の上の操作"><label class="on"><input type="radio" name="hand" value="draw" checked> かく</label><label><input type="radio" name="hand" value="move" id="optMove"> 動かす</label></span>
+    </div>
+    <div class="pv-wrap" id="pvWrap"><canvas id="cv" class="paint" width="10" height="10" tabindex="0" role="application" aria-label="編み図。矢印キーで動き、Enterかスペースで記号を置きます" aria-describedby="cur"></canvas></div>
+    <p class="fine" id="cur" aria-live="polite"></p>
+    <div id="warnBox" role="status"><p class="warn hidden" id="warn"></p></div>
+  </section>
+
+  <section class="card" id="edit-card">
+    <h2>③ くり返しの枠</h2>
+    <p class="desc">1模様を赤い枠で囲みます。枠の中を、編み図の全体に並べることもできます。</p>
+    <label class="chk"><input type="checkbox" id="optRep"> <span>枠を出す</span></label>
+    <div class="row2">
+      <label class="field"><span class="lbl">始まりの目(右から)</span><input type="number" id="r1" min="1" value="1" inputmode="numeric"></label>
+      <label class="field"><span class="lbl">終わりの目</span><input type="number" id="r2" min="1" value="10" inputmode="numeric"></label>
+    </div>
+    <div class="row2">
+      <label class="field"><span class="lbl">始まりの段(下から)</span><input type="number" id="r3" min="1" value="1" inputmode="numeric"></label>
+      <label class="field"><span class="lbl">終わりの段</span><input type="number" id="r4" min="1" value="10" inputmode="numeric"></label>
+    </div>
+    <button type="button" class="btn" id="tileBtn">枠の中を全体に並べる</button>
+    <div class="status" id="repSt" role="status"></div>
+  </section>
+</div>
+
+  
+
+  <section class="card" id="out-card">
+    <h2>④ 印刷・保存</h2>
+    
+    <div class="btn-row" style="margin-top:0;">
+      <button type="button" class="btn primary" id="printBtn">印刷する(A4)</button>
+      <button type="button" class="btn primary" id="pngBtn">画像(PNG)で保存</button>
+      
+    </div>
+    <p class="fine" id="printNote"></p>
+    <p class="fine">作りかけの編み図は、このブラウザの中に1つだけ残ります(閉じても続きから始められます)。ブラウザのデータを消すと、なくなります。</p>
+    <div class="status" id="outSt" role="status"></div>
+  </section>
+
+  <section class="card" id="pro-section">
+    <h2>大きな編み図・段ごとの文 <span class="badge">買い切り版 ¥300(税込)</span></h2>
+    <div class="locked-panel">
+      <p class="lead">マフラーやセーターの身頃など、大きな編み図を作りたい人に。1回払いで、ネットなしで使えます。</p>
+      <p>このページの機能は無料でそのまま使えます。買い切り版(ダウンロード購入)では、次の機能が増えます:</p>
+      <ul class="feat-list">
+        <li><strong>横200目×縦300段までの大きな編み図</strong>: マスの大きさを選んで、A4に分けて印刷(1回40枚まで。無料版は40目×50段まで)</li>
+        <li><strong>段ごとの編み方の文</strong>: 「1段目(表): 表目3、右上2目一度、かけ目1…」のような文を自動で作成。裏の段は、裏から編む言い方に直します。コピーと印刷もできます</li>
+        <li><strong>編み図をファイルで保存</strong>: いくつでも保存して、続きから直せます</li>
+        <li><strong>印刷・画像にツール名が入りません</strong></li>
+      </ul>
+      <p class="fine">※パソコンで使うHTMLファイルです。スマホでの動作は確かめていません。</p>
+<!--UPSELL_ASSURE_START--><ul class="upsell-assure" aria-label="買い切り版について"><li>¥300(税込)の1回払い・月額なし</li><li>パソコン向けのHTMLファイル(スマホでは開けない機種あり)</li><li>ネットにつながっていなくても動く</li><li>BOOTHで購入(クレジットカード・楽天ペイは手数料なし、コンビニ・銀行払いは別途手数料)</li></ul><!--UPSELL_ASSURE_END-->
+      <a class="buy-btn" href="https://uuhai0625.booth.pm/items/9566342" id="buyLink" target="_blank" rel="noopener">パソコン用の買い切り版を見る(BOOTH・新しいタブ)</a><!--UPSELL_TERMS_START--><p class="upsell-terms">販売者の情報・返品などの販売条件は、BOOTHの商品ページでご確認ください。BOOTHでの購入にはpixivのアカウントが必要です。</p><!--UPSELL_TERMS_END-->
+    </div>
+  </section>
+
+  <section class="card guide" id="guide">
+    <h2>編み図の作り方</h2>
+    <ol>
+      <li>②で目数と段数を決めます。ゲージを入れると、マスの形とできあがりの大きさが実際に近くなります。</li>
+      <li>①で記号を選び、編み図のマスを押すか、なぞって置きます。</li>
+      <li>1模様ができたら、③の枠で囲んで「枠の中を全体に並べる」を押します。</li>
+      <li>黄色い注意が出た段は、前の段に残った目数と、その段で使う目数が合っていません。目を減らした時は、減らした分のマスに「目なし」を置きます。</li>
+      <li>④で印刷するか、画像で保存します。使った記号の説明も一緒に入ります。</li>
+    </ol>
+    <h3>編み図の読み方</h3>
+    <ul>
+      <li>この編み図の1段目は、<strong>作り目の次に編む段</strong>です。作り目を1段目と数える本もあります。</li>
+      <li>編み図は、<strong>編み地を表から見た図</strong>です。下から上へ、1段目は右から左へ読みます。</li>
+      <li><strong>往復編み</strong>では、偶数段は裏を見て、左から右へ編みます。図が表目の所は裏目で、裏目の所は表目で編みます。2目一度や交差は、表を見て編む段(奇数段)に置くと編みやすくなります。</li>
+      <li><strong>輪編み</strong>では、どの段も表を見て、右から左へ編みます。</li>
+    </ul>
+    <h3>使える記号</h3>
+    <div class="list-wrap"><table id="symTable"><tr><th>記号</th><th>名前</th><th>表から編む時の編み方</th></tr></table></div>
+    <h3>よくある疑問</h3>
+    <ul>
+      <li><strong>かぎ針の編み図は作れる?</strong> 作れません。棒針編みだけです。</li>
+      <li><strong>目数が段で変わる時は?</strong> 編まないマスに「目なし」を置きます。</li>
+      <li><strong>編み込み模様は?</strong> ①で「糸の色」に切り替えて、マスに色をぬります。</li>
+      <li><strong>作った編み図を売ったり配ったりしていい?</strong> 自分で考えた模様なら、基本的に売ったり配ったりできます(このツールの利用料や許可は要りません)。本やほかの人の編み図を写した物は、作った人の許可がなければ、売ったり配ったりしないでください。キャラクターやロゴの模様も同じです。</li>
+      <li><strong>編み図はどこかに送られる?</strong> 送られません。このブラウザの中だけで作ります。</li>
+    </ul>
+  </section>
+
+</main>
+
+<!--ANSHIN_START-->
+<section class="anshin" id="anshin" aria-labelledby="anshin-title">
+  <h2 id="anshin-title">データの扱いについて</h2>
+  <p>このページには、入力した内容を受け取る仕組みがありません。入力した文字や数字は、あなたのスマホやパソコンの中だけで処理されます。</p>
+  <ul>
+    <li>会員登録・ログイン・メールアドレスの入力はありません。</li>
+    <li>自分で確かめたい方へ: ページを開いたあと機内モードにしても、そのまま使えます。</li>
+  </ul>
+  <details>
+    <summary>もっとくわしく(保存・アクセス解析・公開について)</summary>
+    <ul>
+      <li>保存されるデータは、この端末のこのブラウザの中にだけ残ります(localStorage・sessionStorage)。共用のパソコンでは使い終わったら消してください。</li>
+      <li>アクセス解析(Google Analytics)のため、見たページのURL・参照元・端末やブラウザの種類・おおよその地域(IPアドレスから推定)・Cookieの識別子・BOOTHへのリンクのクリック・どのボタンを押したか(回数や選んだ設定を含む)がGoogleに送られます。目的は利用状況の把握です。入力した文字や画像は送りません。(<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleによるデータの使用</a>/<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener">計測を止めるアドオン</a>。止めてもツールはそのまま使えます)</li>
+      <li>このツールの結果や作成物は目安です。入稿・契約・販売などの前には、印刷所や公式の情報でご確認ください。</li>
+      <li>処理の中身はすべて公開しています(詳しい方向け: <a href="https://github.com/uuhai0625/boubari-amizu" target="_blank" rel="noopener">GitHub</a>)。</li>
+    </ul>
+  </details>
+  <p class="anshin-meta">作っている人: ウーハイ(個人開発)/不具合・ご質問は<a href="https://x.com/uuhai0625" target="_blank" rel="noopener">X(@uuhai0625)</a>へ/<a href="https://uuhai0625.github.io/" target="_blank" rel="noopener">ほかのツール</a>/この説明の更新日: 2026-10-13</p>
+</section>
+<!--ANSHIN_END-->
+
+<footer>
+  <p id="privacyNote">本ツールはブラウザの中で動作し、作った編み図はどこにも送信されません。</p>
+  <p>記号は、日本の棒針編みで広く使われている形に合わせてかいています。本によって形が少し違うことがあります。</p>
+  <p><a href="https://uuhai0625.booth.pm/" target="_blank" rel="noopener">他のツールも見る(BOOTHショップ)</a></p>
+  <p>不具合・ご要望は X <a href="https://x.com/uuhai0625" target="_blank" rel="noopener">@uuhai0625</a> まで。</p>
+  <p class="related-tools no-print">関連する無料ツール: <a href="https://uuhai0625.github.io/cross-stitch-zuan/" target="_blank" rel="noopener">クロスステッチ図案メーカー</a> ・ <a href="https://uuhai0625.github.io/iron-beads-zuan/" target="_blank" rel="noopener">アイロンビーズ図案メーカー</a> ・ <a href="https://uuhai0625.github.io/stencil-katagami/" target="_blank" rel="noopener">ステンシル型紙メーカー</a> ・ <a href="https://uuhai0625.github.io/#free-tools" target="_blank" rel="noopener">ツール一覧</a></p>
+</footer>
+
+<div id="printArea"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var EDITION = "free"; // "full" で買い切り完全版
+
+  function track(name, params) {
+    if (!window.dataLayer) return;
+    (function () { window.dataLayer.push(arguments); })("event", name, params || {});
+  }
+  var $ = function (id) { return document.getElementById(id); };
+  function setSt(id, msg, err) { var e = $(id); if (!e) return; e.textContent = msg; e.classList.toggle("err", !!err); }
+
+  var MAX_W = 40, MAX_H = 50, CREDIT = true, SPLIT = false;
+  
+  var CREDIT_TEXT = "棒針の編み図メーカー(無料版) uuhai0625.github.io/boubari-amizu/", KEY = "boubari_amizu_v1";
+
+  // n=横のマス数, use=前の段から使う目数, out=次の段に残る目数
+  var SYM = [
+    { id: "k", name: "表目", n: 1, use: 1, out: 1, how: "表目で編む" },
+    { id: "p", name: "裏目", n: 1, use: 1, out: 1, how: "裏目で編む" },
+    { id: "yo", name: "かけ目", n: 1, use: 0, out: 1, how: "糸を手前から向こうへ、右の針にかける" },
+    { id: "k2r", name: "右上2目一度", n: 1, use: 2, out: 1, how: "1目めに表目を編むように針を入れ、編まずに移す。次の目を表目で編み、移した目をかぶせる" },
+    { id: "k2l", name: "左上2目一度", n: 1, use: 2, out: 1, how: "2目に一緒に針を入れて、表目で編む" },
+    { id: "k3", name: "中上3目一度", n: 1, use: 3, out: 1, how: "2目に一緒に左から針を入れて、編まずに移す。3目めを表目で編み、移した2目をかぶせる" },
+    { id: "tw", name: "ねじり目", n: 1, use: 1, out: 1, how: "目の向こう側から針を入れて、表目で編む" },
+    { id: "sl", name: "すべり目", n: 1, use: 1, out: 1, how: "糸を向こう側に置き、裏目を編むように針を入れて、編まずに移す" },
+    { id: "bo", name: "伏せ目", n: 1, use: 1, out: 0, how: "編んだ目に、前の目をかぶせる" },
+    { id: "no", name: "目なし", n: 1, use: 0, out: 0, how: "編まないマス(とばして読む)" },
+    { id: "c1r", name: "右上1目交差", n: 2, use: 2, out: 2, how: "1目をなわ編み針に移して手前に休め、次の1目を表目、休めた目を表目で編む" },
+    { id: "c1l", name: "左上1目交差", n: 2, use: 2, out: 2, how: "1目をなわ編み針に移して向こう側に休め、次の1目を表目、休めた目を表目で編む" },
+    { id: "c2r", name: "右上2目交差", n: 4, use: 4, out: 4, how: "2目をなわ編み針に移して手前に休め、次の2目を表目、休めた2目を表目で編む" },
+    { id: "c2l", name: "左上2目交差", n: 4, use: 4, out: 4, how: "2目をなわ編み針に移して向こう側に休め、次の2目を表目、休めた2目を表目で編む" },
+    { id: "c3r", name: "右上3目交差", n: 6, use: 6, out: 6, how: "3目をなわ編み針に移して手前に休め、次の3目を表目、休めた3目を表目で編む" },
+    { id: "c3l", name: "左上3目交差", n: 6, use: 6, out: 6, how: "3目をなわ編み針に移して向こう側に休め、次の3目を表目、休めた3目を表目で編む" }
+  ];
+  var IX = {}; SYM.forEach(function (s, i) { IX[s.id] = i; });
+  var COLN = ["地の糸", "色1", "色2", "色3", "色4", "色5"];
+  var DEFC = ["#ffffff", "#c8443c", "#2f5d9b", "#3f8f5f", "#e0b13c", "#6b5a4c"];
+
+  // ===== 状態 =====  マス = 記号の番号*8 + その記号の左から何マス目か。段は下から0、目は左から0で持つ
+  var S = { w: 20, h: 20, s: [], c: [], cols: DEFC.slice() };
+  var pen = 0, ci = 1, mode = "sym", cell = 22, curX = 0, curY = 0, undo = [], redo = [], first = false, runNo = 0, drag = null, saveT = null;
+  function at(x, y) { return y * S.w + x; }
+  function blankTo(w, h) { var o = { w: w, h: h, s: new Array(w * h).fill(0), c: new Array(w * h).fill(0), cols: S.cols.slice() }; return o; }
+  var dirty = false, IDS = ["inGs", "inGr", "inName", "r1", "r2", "r3", "r4"];
+  function snap() { return { w: S.w, h: S.h, s: S.s.slice(), c: S.c.slice(), cols: S.cols.slice(), m: { v: IDS.map(function (i) { return $(i).value; }), b: $("optBlank").checked, r: $("optRep").checked, w: isRound() } }; }
+  function meta(m) { IDS.forEach(function (id, i) { $(id).value = m.v[i]; }); $("optBlank").checked = m.b; $("optRep").checked = m.r; document.querySelector("input[name=way][value=" + (m.w ? "round" : "flat") + "]").checked = true; seg("waySeg"); }
+  function push() { undo.push(snap()); if (undo.length > 40) undo.shift(); redo = []; }
+  function num(id, lo, hi, d) { var v = Math.round(+$(id).value); if (!isFinite(v) || $(id).value === "") v = d; v = Math.max(lo, Math.min(hi, v)); $(id).value = v; return v; }
+  function gauge(id, lo, hi, d) { var v = +$(id).value; if (!isFinite(v) || v <= 0) v = d; return Math.max(lo, Math.min(hi, v)); }
+  function ratio() { return Math.max(.4, Math.min(1.6, gauge("inGs", 4, 80, 22) / gauge("inGr", 4, 120, 30))); } // マスの縦÷横
+  var isRound = function () { return document.querySelector("input[name=way]:checked").value === "round"; };
+
+  // 記号を1つ置く。交差は左端のxから入れ、ほかの交差を切った時は残りを表目に戻す
+  function wipe(x, y) { var v = S.s[at(x, y)], n = SYM[v >> 3].n, o = v & 7, i; for (i = 0; i < n; i++) S.s[at(x - o + i, y)] = 0; }
+  function put(x, y, k) {
+    var n = SYM[k].n, i; if (y < 0 || y >= S.h || x < 0 || n > S.w) return; x = Math.min(x, S.w - n);
+    if (S.s[at(x, y)] === k * 8) return;
+    for (i = 0; i < n; i++) wipe(x + i, y);
+    for (i = 0; i < n; i++) S.s[at(x + i, y)] = k * 8 + i;
+  }
+
+  // ===== 記号の形 ===== x,y,w,h = 記号全体の四角
+  function glyph(c, id, x, y, w, h) {
+    var X = function (t) { return x + w * t; }, Y = function (t) { return y + h * t; }, u = Math.min(w, h);
+    var L = function () { c.beginPath(); for (var i = 0; i < arguments.length; i += 2) c[i ? "lineTo" : "moveTo"](X(arguments[i]), Y(arguments[i + 1])); c.stroke(); };
+    c.lineCap = "round"; c.lineJoin = "round";
+    if (id === "k") L(.5, .2, .5, .8);
+    else if (id === "p") L(.2, .5, .8, .5);
+    else if (id === "yo") { c.beginPath(); c.arc(X(.5), Y(.5), u * .28, 0, 7); c.stroke(); }
+    else if (id === "k2r") { L(.2, .18, .82, .82); L(.5, .49, .2, .82); }
+    else if (id === "k2l") { L(.8, .18, .18, .82); L(.5, .49, .8, .82); }
+    else if (id === "k3") { L(.5, .15, .5, .85); L(.5, .4, .17, .82); L(.5, .4, .83, .82); }
+    else if (id === "tw") { c.beginPath(); c.moveTo(X(.25), Y(.84)); c.bezierCurveTo(X(.5), Y(.7), X(.78), Y(.5), X(.72), Y(.3)); c.bezierCurveTo(X(.66), Y(.1), X(.34), Y(.1), X(.28), Y(.3)); c.bezierCurveTo(X(.22), Y(.5), X(.5), Y(.7), X(.75), Y(.84)); c.stroke(); }
+    else if (id === "sl") L(.22, .22, .5, .8, .78, .22);
+    else if (id === "bo") { c.beginPath(); c.ellipse(X(.5), Y(.5), w * .3, h * .2, 0, 0, 7); c.fill(); }
+    else if (id === "no") { c.save(); c.fillStyle = "#b9bec9"; c.fillRect(x, y, w, h); c.restore(); }
+    else {
+      var n = +id[1], r = id[2] === "r", i, a, b, M = 2 * n, half = n / M;
+      var T = .14, B = .86;
+      for (i = 0; i < n; i++) { // 上に重なる側: 右上は右下から左上へ
+        a = (i + .5) / M; b = a + half;
+        if (r) L(a, T, b, B); else L(b, T, a, B);
+      }
+      for (i = 0; i < n; i++) { // 下になる側は、まん中を切る
+        a = (i + .5) / M; b = a + half;
+        var x0 = r ? a : b, x1 = r ? b : a; // 下から上へ: 右上なら左下→右上
+        var gap = n === 1 ? .16 : n === 2 ? .3 : .38, m0 = .5 - gap, m1 = .5 + gap, at2 = function (t) { return [x0 + (x1 - x0) * t, B + (T - B) * t]; };
+        var p0 = at2(0), p1 = at2(m0), p2 = at2(m1), p3 = at2(1);
+        L(p0[0], p0[1], p1[0], p1[1]); L(p2[0], p2[1], p3[0], p3[1]);
+      }
+    }
+  }
+  function dark(hex) { var n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) < 135; }
+
+  // ===== 編み図の一部をかく ===== (x0,y0)から cw×ch マス。左上=(ox,oy)、1マス=cs×rs
+  function chart(c, x0, y0, cw, ch, ox, oy, cs, rs, opt) {
+    var x, y, top = y0 + ch - 1, py = function (yy) { return oy + (top - yy) * rs; }, px = function (xx) { return ox + (xx - x0) * cs; };
+    var blank = $("optBlank").checked, i;
+    c.save(); c.beginPath(); c.rect(ox, oy, cw * cs, ch * rs); c.clip();
+    for (y = y0; y <= top; y++) for (x = x0; x < x0 + cw; x++) { c.fillStyle = S.cols[S.c[at(x, y)]]; c.fillRect(px(x), py(y), cs + .5, rs + .5); }
+    c.lineWidth = Math.max(1, cs * .075);
+    for (y = y0; y <= top; y++) for (x = x0; x < x0 + cw; x++) {
+      var v = S.s[at(x, y)], k = v >> 3, o = v & 7, m = SYM[k]; if (o && x > x0) continue;
+      if (k === 0 && blank) continue;
+      c.strokeStyle = c.fillStyle = dark(S.cols[S.c[at(x, y)]]) ? "#ffffff" : "#1d2430";
+      glyph(c, m.id, px(x - o), py(y), cs * m.n, rs);
+    }
+    c.restore();
+    c.strokeStyle = "#8d94a3"; c.lineWidth = Math.max(.6, cs * .03); c.beginPath();
+    for (y = 0; y <= ch; y++) { c.moveTo(ox, oy + y * rs); c.lineTo(ox + cw * cs, oy + y * rs); }
+    for (y = y0; y <= top; y++) for (x = x0; x <= x0 + cw; x++) { if (x < x0 + cw && x > x0 && (S.s[at(x, y)] & 7)) continue; c.moveTo(px(x), py(y)); c.lineTo(px(x), py(y) + rs); }
+    c.stroke();
+    c.strokeStyle = "#3a4252"; c.lineWidth = Math.max(1.2, cs * .07); c.beginPath(); // 10目・10段ごとの太い線
+    for (x = x0; x <= x0 + cw; x++) if ((S.w - x) % 10 === 0 || x === x0 || x === x0 + cw) { c.moveTo(px(x), oy); c.lineTo(px(x), oy + ch * rs); }
+    for (y = y0; y <= top + 1; y++) if (y % 10 === 0 || y === y0 || y === top + 1) { c.moveTo(ox, py(y - 1)); c.lineTo(ox + cw * cs, py(y - 1)); }
+    c.stroke();
+    var f = Math.max(8, Math.min(rs * .7, cs * .62)); c.font = "400 " + f + "px sans-serif"; c.fillStyle = "#1d2430"; c.textBaseline = "middle";
+    var stepY = opt.fine ? 1 : 2;
+    for (y = y0; y <= top; y++) { // 段の番号: 往復編みの偶数段は左、ほかは右
+      var left = !isRound() && y % 2 === 1; if (stepY > 1 && y % 10 !== 9 && y > 0 && rs < 12) continue;
+      c.textAlign = left ? "right" : "left"; c.fillText(left ? (y + 1) + "→" : "←" + (y + 1), left ? ox - cs * .15 : ox + cw * cs + cs * .15, py(y) + rs / 2);
+    }
+    c.textAlign = "center"; for (x = x0; x < x0 + cw; x++) { i = S.w - x; if (i === 1 || i % 5 === 0) c.fillText(i, px(x) + cs / 2, oy + ch * rs + f * .8); }
+    var R = rep(); if (R) {
+      c.save(); c.beginPath(); c.rect(ox - 3, oy - 3, cw * cs + 6, ch * rs + 6); c.clip(); c.strokeStyle = "#d3262b"; c.lineWidth = Math.max(2.5, cs * .14);
+      c.strokeRect(px(R.x0), py(R.y1), (R.x1 - R.x0 + 1) * cs, (R.y1 - R.y0 + 1) * rs); c.restore();
+    }
+  }
+  function rep() { // くり返しの枠(左からの位置に直す)
+    if (!$("optRep").checked) return null;
+    var a = +$("r1").value, b = +$("r2").value, d = +$("r3").value, e = +$("r4").value; if (!(a >= 1 && b >= 1 && d >= 1 && e >= 1)) return null;
+    var p = Math.min(a, b), q = Math.min(S.w, Math.max(a, b)), r = Math.min(d, e), t = Math.min(S.h, Math.max(d, e)); if (p > S.w || r > S.h) return null;
+    return { x0: S.w - Math.round(q), x1: S.w - Math.round(p), y0: Math.round(r) - 1, y1: Math.round(t) - 1 };
+  }
+
+  // ===== 画面 =====
+  var cv = $("cv");
+  var raf = 0;
+  function lazy() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; draw(); }); }
+  function draw() {
+    var rs = Math.round(cell * ratio()), side = cell * 2.3 + 14, W = S.w * cell + side * 2, H = S.h * rs + cell * 1.4 + 8;
+    var d = Math.min(window.devicePixelRatio || 1, 2); while (W * d * H * d > 3e7) d *= .8;
+    cv.width = W * d; cv.height = H * d; cv.style.width = W + "px"; cv.style.height = H + "px";
+    var c = cv.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); c.fillStyle = "#fff"; c.fillRect(0, 0, W, H);
+    chart(c, 0, 0, S.w, S.h, side, 4, cell, rs, { fine: true });
+    if (document.activeElement === cv) { c.strokeStyle = "#e07a00"; c.lineWidth = 3; c.strokeRect(side + curX * cell + 1, 4 + (S.h - 1 - curY) * rs + 1, cell - 2, rs - 2); }
+    cv._g = { side: side, rs: rs };
+  }
+  function rowInfo(y) { var use = 0, out = 0, any = false, x; for (x = 0; x < S.w; x++) { var v = S.s[at(x, y)]; if (v & 7) continue; var m = SYM[v >> 3]; use += m.use; out += m.out; if (m.id !== "no") any = true; } return { use: use, out: out, any: any }; }
+  function check() {
+    var bad = [], prev = null, y;
+    for (y = 0; y < S.h; y++) { var r = rowInfo(y); if (prev && r.any && r.use !== prev.out) bad.push((y + 1) + "段目: 前の段は" + prev.out + "目、この段で使うのは" + r.use + "目"); if (r.any) prev = r; }
+    return bad;
+  }
+  function refresh() {
+    draw();
+    var bad = check(), w = $("warn"); w.classList.toggle("hidden", !bad.length);
+    w.textContent = bad.length ? "このままでは編めない段があります。減らした分・伏せた分のマスには「目なし」を置いてください。" + bad.slice(0, 3).join(" / ") + (bad.length > 3 ? " / ほか" + (bad.length - 3) + "段" : "") : "";
+    var gs = gauge("inGs", 4, 80, 22), gr = gauge("inGr", 4, 120, 30);
+    $("sum").textContent = S.w + "目×" + S.h + "段 / できあがりの目安 横" + (S.w / gs * 10).toFixed(1) + "×縦" + (S.h / gr * 10).toFixed(1) + "cm";
+    $("undoBtn").disabled = !undo.length; $("redoBtn").disabled = !redo.length;
+    note();
+    var L = layout(); $("printNote").textContent = L.pages > 40 ? "今の大きさだと印刷が" + L.pages + "枚になります。1回に印刷できるのは40枚までなので、1マスの横幅を小さくしてください。" : "A4縦 " + L.pages + "枚" + (SPLIT && L.nx * L.ny > 1 ? "(編み図は横" + L.nx + "×縦" + L.ny + "に分けます)" : "") + "。使った記号の説明も入ります。";
+    
+    clearTimeout(saveT); saveT = setTimeout(store, 500);
+  }
+  function data() { return { v: 1, w: S.w, h: S.h, s: S.s, c: S.c, cols: S.cols, way: isRound() ? "round" : "flat", gs: +$("inGs").value, gr: +$("inGr").value, name: $("inName").value, blank: $("optBlank").checked, rep: [$("optRep").checked, +$("r1").value, +$("r2").value, +$("r3").value, +$("r4").value] }; }
+  function store() { try { localStorage.setItem(KEY, JSON.stringify(data())); } catch (e) {} }
+  function load(d) { // 保存した物を確かめて入れる
+    if (!d || typeof d !== "object") return false;
+    var w = d.w | 0, h = d.h | 0; if (w < 2 || h < 2 || w > MAX_W || h > MAX_H || !Array.isArray(d.s) || !Array.isArray(d.c) || d.s.length !== w * h || d.c.length !== w * h) return false;
+    var i, x, y, s = d.s.map(function (v) { return v | 0; });
+    for (y = 0; y < h; y++) for (x = 0; x < w;) { var k = s[y * w + x] >> 3, m = SYM[k]; if (!m || s[y * w + x] & 7 || x + m.n > w) return false; for (i = 1; i < m.n; i++) if (s[y * w + x + i] !== k * 8 + i) return false; x += m.n; }
+    S = { w: w, h: h, s: s, c: d.c.map(function (v) { v = v | 0; return v >= 0 && v < COLN.length ? v : 0; }), cols: DEFC.map(function (q, j) { var t = d.cols && d.cols[j]; return /^#[0-9a-f]{6}$/i.test(t) ? t : q; }) };
+    $("inW").value = w; $("inH").value = h; curX = 0; curY = 0;
+    var r = document.querySelector("input[name=way][value=" + (d.way === "round" ? "round" : "flat") + "]"); r.checked = true; seg("waySeg");
+    if (d.gs >= 4 && d.gs <= 80) $("inGs").value = d.gs; if (d.gr >= 4 && d.gr <= 120) $("inGr").value = d.gr;
+    $("inName").value = typeof d.name === "string" ? d.name.slice(0, 30) : ""; $("optBlank").checked = d.blank === true;
+    if (Array.isArray(d.rep)) { $("optRep").checked = d.rep[0] === true; ["r1", "r2", "r3", "r4"].forEach(function (id, j) { var v = d.rep[j + 1] | 0; if (v >= 1 && v <= 300) $(id).value = v; }); }
+    pals(); return true;
+  }
+  function seg(id) { $(id).querySelectorAll("label").forEach(function (l) { l.classList.toggle("on", l.querySelector("input").checked); }); }
+  function icon(k) { var c = document.createElement("canvas"), m = SYM[k]; c.width = 40 * Math.min(m.n, 3); c.height = 40; c.style.cssText = "width:" + c.width / 1.5 + "px;height:27px;flex:none;border:1px solid #8d94a3;background:#fff"; var x = c.getContext("2d"); x.strokeStyle = x.fillStyle = "#1d2430"; x.lineWidth = 3; glyph(x, m.id, 0, 0, c.width, 40); return c; }
+  function pals() {
+    var p = $("symPal"); p.textContent = "";
+    SYM.forEach(function (m, k) { var b = document.createElement("button"); b.type = "button"; b.className = k === pen ? "on" : ""; b.setAttribute("aria-pressed", k === pen); b.appendChild(icon(k)); b.appendChild(document.createTextNode(m.name)); b.onclick = function () { pen = k; pals(); refresh(); $("symPal").children[k].focus(); }; p.appendChild(b); });
+    var q = $("colPal"); q.textContent = "";
+    COLN.forEach(function (n, k) { var b = document.createElement("button"); b.type = "button"; b.className = k === ci ? "on" : ""; b.setAttribute("aria-pressed", k === ci); var i = document.createElement("span"); i.className = "sw"; i.style.background = S.cols[k]; b.appendChild(i); b.appendChild(document.createTextNode(n)); b.onclick = function () { ci = k; pals(); refresh(); $("colPal").children[k].focus(); }; q.appendChild(b); });
+    $("inCol").value = S.cols[ci];
+  }
+  function stamp(x, y) { if (mode === "sym") put(x, y, pen); else S.c[at(x, y)] = ci; }
+  function where(x, y) { $("cur").textContent = "右から" + (S.w - x) + "目・" + (y + 1) + "段目: " + SYM[S.s[at(x, y)] >> 3].name + (S.c[at(x, y)] ? "(" + COLN[S.c[at(x, y)]] + ")" : ""); }
+  function pos(e) { var r = cv.getBoundingClientRect(), g = cv._g, x = Math.floor((e.clientX - r.left - g.side) / cell), y = S.h - 1 - Math.floor((e.clientY - r.top - 4) / g.rs); return x < 0 || y < 0 || x >= S.w || y >= S.h ? null : [x, y]; }
+  cv.addEventListener("pointerdown", function (e) {
+    if ($("optMove").checked || e.button) return; var p = pos(e); if (!p) return;
+    dirty = true; push(); drag = { id: e.pointerId, x: p[0], y: p[1], x0: mode === "sym" ? Math.min(p[0], S.w - SYM[pen].n) : p[0] }; try { cv.setPointerCapture(e.pointerId); } catch (q) {}
+    curX = p[0]; curY = p[1]; stamp(p[0], p[1]); where(p[0], p[1]); lazy();
+  });
+  cv.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.id) return; var p = pos(e); if (!p || (p[0] === drag.x && p[1] === drag.y)) return;
+    var n = Math.max(Math.abs(p[0] - drag.x), Math.abs(p[1] - drag.y)), i, st = mode === "sym" ? SYM[pen].n : 1;
+    for (i = 1; i <= n; i++) { var x = Math.round(drag.x + (p[0] - drag.x) * i / n), y = Math.round(drag.y + (p[1] - drag.y) * i / n); if ((x - drag.x0) % st === 0 && x >= 0 && x + st <= S.w) stamp(x, y); } // 交差は、重ならない間隔で置く
+    drag.x = p[0]; drag.y = p[1]; curX = p[0]; curY = p[1]; lazy();
+  });
+  function endDrag(e) { if (!drag || e.pointerId !== drag.id) return; drag = null; track("amizu_draw", { mode: mode }); refresh(); }
+  cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
+  cv.addEventListener("keydown", function (e) {
+    var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+    if (d) { e.preventDefault(); curX = Math.max(0, Math.min(S.w - 1, curX + d[0])); curY = Math.max(0, Math.min(S.h - 1, curY + d[1])); draw(); where(curX, curY); var g = cv._g, w = $("pvWrap"), px = g.side + curX * cell, py = (S.h - 1 - curY) * g.rs; if (px < w.scrollLeft + 20 || px > w.scrollLeft + w.clientWidth - 50) w.scrollLeft = px - w.clientWidth / 2; if (py < w.scrollTop + 20 || py > w.scrollTop + w.clientHeight - 50) w.scrollTop = py - w.clientHeight / 2; }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if ($("optMove").checked || e.repeat) return; dirty = true; push(); stamp(curX, curY); refresh(); where(curX, curY); }
+  });
+  cv.addEventListener("focus", draw); cv.addEventListener("blur", draw);
+  function back(a, b) { if (!a.length) return; b.push(snap()); S = a.pop(); meta(S.m); $("inW").value = S.w; $("inH").value = S.h; curX = Math.min(curX, S.w - 1); curY = Math.min(curY, S.h - 1); pals(); refresh(); }
+  $("undoBtn").onclick = function () { back(undo, redo); }; $("redoBtn").onclick = function () { back(redo, undo); };
+  function zoom(d) { var w = $("pvWrap"), fx = (w.scrollLeft + w.clientWidth / 2) / cv.offsetWidth, fy = (w.scrollTop + w.clientHeight / 2) / cv.offsetHeight; cell = Math.max(10, Math.min(44, cell + d)); draw(); w.scrollLeft = fx * cv.offsetWidth - w.clientWidth / 2; w.scrollTop = fy * cv.offsetHeight - w.clientHeight / 2; }
+  function corner() { var w = $("pvWrap"); w.scrollLeft = 1e6; w.scrollTop = 1e6; } // 1段目・1目めを見せる
+  $("zoomIn").onclick = function () { zoom(4); }; $("zoomOut").onclick = function () { zoom(-4); };
+  document.querySelectorAll("input[name=hand]").forEach(function (r) { r.onchange = function () { seg("handSeg"); cv.classList.toggle("paint", !$("optMove").checked); note(); }; });
+  function note() { $("modeNote").textContent = $("optMove").checked ? "動かすモード: 記号は置けません。「かく」を押すと戻ります" : (mode === "sym" ? "置く記号: " + SYM[pen].name : "ぬる色: " + COLN[ci]) + "(画面を動かす時は「動かす」)"; }
+  var pan = null;
+  cv.addEventListener("pointerdown", function (e) { if ($("optMove").checked && e.pointerType === "mouse" && !e.button) { pan = [e.clientX, e.clientY, $("pvWrap").scrollLeft, $("pvWrap").scrollTop]; cv.setPointerCapture(e.pointerId); } });
+  cv.addEventListener("pointermove", function (e) { if (pan) { $("pvWrap").scrollLeft = pan[2] + pan[0] - e.clientX; $("pvWrap").scrollTop = pan[3] + pan[1] - e.clientY; } });
+  ["pointerup", "pointercancel"].forEach(function (n) { cv.addEventListener(n, function () { pan = null; }); });
+
+  function resize() { // 右下(1段目・右端の目)をそのままにして広げる
+    var a = +$("inW").value, b = +$("inH").value, w = num("inW", 2, MAX_W, S.w), h = num("inH", 2, MAX_H, S.h);
+    setSt("sizeSt", a > MAX_W || b > MAX_H ? "大きさは" + MAX_W + "目・" + MAX_H + "段までなので、そこまでにしました。" : ""); if (w === S.w && h === S.h) return;
+    push(); var o = S, n = blankTo(w, h), x, y, d = w - o.w;
+    for (y = 0; y < Math.min(h, o.h); y++) for (x = 0; x < o.w; x++) { var v = o.s[y * o.w + x], X = x + d, m = SYM[v >> 3]; if (X < 0) continue; n.c[y * w + X] = o.c[y * o.w + x]; if (X - (v & 7) >= 0) n.s[y * w + X] = v; }
+    S = n; curX = Math.min(curX, w - 1); curY = Math.min(curY, h - 1); refresh();
+  }
+  $("inW").onchange = resize; $("inH").onchange = resize;
+  ["inGs", "inGr"].forEach(function (id) { $(id).onchange = function () { this.value = gauge(id, 4, id === "inGs" ? 80 : 120, id === "inGs" ? 22 : 30); refresh(); }; });
+  document.querySelectorAll("input[name=way]").forEach(function (r) { r.onchange = function () { seg("waySeg"); refresh(); }; });
+  document.querySelectorAll("input[name=mode]").forEach(function (r) { r.onchange = function () { mode = this.value; seg("modeSeg"); $("symPal").classList.toggle("hidden", mode !== "sym"); $("symHint").classList.toggle("hidden", mode !== "sym"); $("colBox").classList.toggle("hidden", mode !== "col"); refresh(); }; });
+  $("inCol").onchange = function () { push(); S.cols[ci] = this.value; pals(); refresh(); };
+  $("optBlank").onchange = refresh; $("inName").onchange = refresh;
+  ["optRep", "r1", "r2", "r3", "r4"].forEach(function (id) { $(id).onchange = function () { if (id !== "optRep") { var m = id < "r3" ? S.w : S.h, o = +this.value; num(id, 1, m, 1); setSt("repSt", o > m ? "編み図は" + m + (id < "r3" ? "目" : "段") + "なので、" + m + "にしました。" : ""); } refresh(); }; });
+  $("tileBtn").onclick = function () {
+    $("optRep").checked = true; var R = rep(), x, y; if (!R) return setSt("repSt", "枠の目と段を、編み図の中に入る数にしてください。", true);
+    for (y = R.y0; y <= R.y1; y++) { var a = S.s[at(R.x0, y)], b = S.s[at(R.x1, y)]; if ((a & 7) || (b & 7) !== SYM[b >> 3].n - 1) return setSt("repSt", (y + 1) + "段目で、枠の端が交差の記号を切っています。枠をずらしてください。", true); }
+    push(); var o = snap(), w = R.x1 - R.x0 + 1, h = R.y1 - R.y0 + 1, md = function (p, q) { return ((p % q) + q) % q; };
+    for (y = 0; y < S.h; y++) for (x = 0; x < S.w; x++) { var sx = R.x0 + md(x - R.x0, w), sy = R.y0 + md(y - R.y0, h), v = o.s[sy * S.w + sx], st = x - (v & 7); S.c[at(x, y)] = o.c[sy * S.w + sx]; S.s[at(x, y)] = st < 0 || st + SYM[v >> 3].n > S.w ? 0 : v; }
+    var rx = S.w % w, ry = S.h % h; setSt("repSt", "全体に並べました。" + (rx || ry ? "(" + (rx ? "横に" + rx + "目" : "") + (rx && ry ? "・" : "") + (ry ? "縦に" + ry + "段" : "") + "の半端が出ています)" : "") + (!isRound() && h % 2 && S.h > h ? " 枠の段数が奇数なので、模様は1回おきに裏を見て編む段になります。" : "")); track("amizu_tile", {}); refresh();
+  };
+
+  // ===== 見本 =====
+  function sample(w, h, rows, cols, name, R) { // rowsは1段目から、図の左から
+    if (dirty && !confirm("今の編み図を、見本に入れかえます。よいですか?")) return;
+    dirty = false; push(); S = blankTo(w, h); var x, y; 
+    for (y = 0; y < h; y++) { var r = rows[y % rows.length]; x = 0; var i = 0; while (x < w) { var k = IX[r[i % r.length]]; if (x + SYM[k].n > w) k = 0; put(x, y, k); x += SYM[k].n; i++; } }
+    if (cols) for (y = 0; y < h; y++) for (x = 0; x < w; x++) S.c[at(x, y)] = +cols[y % cols.length][x % cols[0].length];
+    $("inW").value = w; $("inH").value = h; $("inName").value = name; $("optRep").checked = true; $("r1").value = R[0]; $("r2").value = R[1]; $("r3").value = R[2]; $("r4").value = R[3]; curX = curY = 0; pals(); refresh(); corner(); setSt("sizeSt", "見本を入れました。「1つ戻す」で前の編み図に戻ります。"); if (!first) track("amizu_sample", { type: name });
+  }
+  $("sampleLace").onclick = function () { // 8目8段。かけ目と減らし目が1段の中で同じ数
+    var K = ["k"], P = function (t) { return t.split(" "); };
+    sample(24, 24, [P("k k k yo k2r k k k"), K, P("k k2l yo k yo k2r k k"), K, P("k2l yo k k k yo k2r k"), K, P("k k k k k k k k"), K], null, "透かし模様", [1, 8, 1, 8]);
+  };
+  $("sampleCable").onclick = function () {
+    var b = "p p k k k k p p".split(" "); sample(24, 24, [b, b, "p p c2r p p".split(" "), b, b, b], null, "縄編み", [1, 8, 1, 6]);
+  };
+  $("sampleColor").onclick = function () {
+    sample(24, 24, [["k"]], ["00010000", "00111000", "01101100", "11000110", "01101100", "00111000", "00010000", "00000000"], "編み込み", [1, 8, 1, 8]); };
+  $("clearBtn").onclick = function () { push(); S = blankTo(S.w, S.h); refresh(); setSt("sizeSt", "全部消しました。「1つ戻す」で戻せます。"); };
+
+  // ===== 印刷・画像 =====
+  var DP = 8; // 印刷の1mmの画素
+  function used() { var u = {}, i; for (i = 0; i < S.s.length; i++) u[S.s[i] >> 3] = 1; return Object.keys(u).map(Number); }
+  function usedCol() { var u = {}, i; for (i = 0; i < S.c.length; i++) u[S.c[i]] = 1; return Object.keys(u).map(Number); }
+  function layout() { // 1ページ 194×275mm
+    var r = ratio(), cs, nx = 1, ny = 1, cw = S.w, ch = S.h, topH = 19, botH = 8;
+    var side = 1; // 左右の番号の幅 = マス2.4個分ずつ
+    if (SPLIT) { cs = +$("inCell").value; cw = Math.max(1, Math.floor(194 / cs - 4.8)); ch = Math.max(1, Math.floor((275 - topH - botH - cs) / (cs * r))); if (cw < S.w) cw = Math.max(10, Math.floor(cw / 10) * 10); if (ch < S.h) ch = Math.max(10, Math.floor(ch / 10) * 10); nx = Math.ceil(S.w / cw); ny = Math.ceil(S.h / ch); }
+    else cs = Math.min(9, 194 / (S.w + 4.8), 175 / (S.h * r + 1));
+    var L = { cs: cs, rs: cs * r, nx: nx, ny: ny, cw: Math.min(cw, S.w), ch: Math.min(ch, S.h), topH: topH };
+    var leg = legendH(); L.legOn = nx * ny === 1 && topH + S.h * L.rs + cs + 6 + leg <= 275 - botH;
+    L.pages = nx * ny + (L.legOn ? 0 : 1);
+    
+    return L;
+  }
+  function wrap(c, t, w) { var o = [], l = ""; Array.from(t).forEach(function (q) { if (c.measureText(l + q).width > w && l) { o.push(l); l = q; } else l += q; }); if (l) o.push(l); return o; }
+  function legendH() { return 8 + used().length * 9 + (usedCol().length > 1 ? 10 : 0); }
+  function legend(c, x, y, w) { // mm
+    c.fillStyle = "#1d2430"; c.textAlign = "left"; c.textBaseline = "middle"; c.font = "700 " + 4 * DP + "px sans-serif"; c.fillText("使った記号(表から編む時)", x * DP, (y + 2) * DP); y += 7;
+    used().forEach(function (k) {
+      var m = SYM[k], iw = 5.5 * Math.min(m.n, 3); c.strokeStyle = c.fillStyle = "#1d2430"; c.lineWidth = .45 * DP; if (k || !$("optBlank").checked) glyph(c, m.id, x * DP, y * DP, iw * DP, 6 * DP);
+      c.lineWidth = .2 * DP; c.strokeStyle = "#8d94a3"; c.strokeRect(x * DP, y * DP, iw * DP, 6 * DP);
+      c.fillStyle = "#1d2430"; c.textAlign = "left"; c.textBaseline = "middle"; c.font = "700 " + 3.2 * DP + "px sans-serif"; c.fillText(!k && $("optBlank").checked ? "表目(空白)" : m.name, (x + 19) * DP, (y + 3) * DP);
+      c.font = "400 " + 2.8 * DP + "px sans-serif"; var ls = wrap(c, m.how, (w - 45) * DP); ls.slice(0, 2).forEach(function (l, i) { c.fillText(l, (x + 45) * DP, (y + 3 + (i - (Math.min(2, ls.length) - 1) / 2) * 3.6) * DP); }); y += 9;
+    });
+    if (usedCol().length > 1) { usedCol().forEach(function (k, i) { var X = x + i * 30; c.fillStyle = S.cols[k]; c.fillRect(X * DP, y * DP, 6 * DP, 6 * DP); c.strokeStyle = "#555"; c.lineWidth = .2 * DP; c.strokeRect(X * DP, y * DP, 6 * DP, 6 * DP); c.fillStyle = "#1d2430"; c.font = "400 " + 3.2 * DP + "px sans-serif"; c.fillText(COLN[k], (X + 8) * DP, (y + 3) * DP); }); }
+  }
+  function page(sub, H) { var c = document.createElement("canvas"); c.width = 194 * DP; c.height = Math.round((H || 275) * DP); var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.fillStyle = "#1d2430"; x.textBaseline = "middle"; x.textAlign = "left"; x.font = "700 " + 5 * DP + "px sans-serif"; x.fillText($("inName").value.trim() || "棒針の編み図", 2 * DP, 4 * DP, 120 * DP); x.font = "400 " + 3 * DP + "px sans-serif"; x.fillText(S.w + "目×" + S.h + "段 / " + (isRound() ? "輪編み" : "往復編み") + " / 10cm " + $("inGs").value + "目×" + $("inGr").value + "段" + (sub ? " / " + sub : ""), 2 * DP, 9.5 * DP);
+    x.fillText("作り目" + rowInfo(0).use + "目(1段目は、作り目の次に編む段)。" + (isRound() ? "どの段も表を見て、右から左へ編む。" : "偶数段は裏を見て左から右へ。図の表目は裏目で、裏目は表目で編む。"), 2 * DP, 14.5 * DP, 190 * DP);
+    if (CREDIT) { x.fillStyle = "#666"; x.textAlign = "right"; x.fillText(CREDIT_TEXT, 192 * DP, c.height - 3 * DP); } return c; }
+  function sheets(png) {
+    var L = layout(), out = [], i, j;
+    for (j = 0; j < L.ny; j++) for (i = 0; i < L.nx; i++) { // 右下のかたまりから
+      var x1 = S.w - i * L.cw, x0 = Math.max(0, x1 - L.cw), y0 = j * L.ch, h = Math.min(L.ch, S.h - y0), many = L.nx * L.ny > 1;
+      var need = L.topH + h * L.rs + L.cs + 6, H = png && !many ? need + legendH() + 10 : 275;
+      var c = page(many ? (S.w - x1 + 1) + "〜" + (S.w - x0) + "目・" + (y0 + 1) + "〜" + (y0 + h) + "段" : "", H), x = c.getContext("2d"), ox = (194 - (x1 - x0) * L.cs) / 2;
+      chart(x, x0, y0, x1 - x0, h, ox * DP, L.topH * DP, L.cs * DP, L.rs * DP, { fine: L.rs >= 2.4 });
+      if (!many && (L.legOn || png)) legend(x, 6, need, 182); out.push(c);
+    }
+    if (!L.legOn && !(png && out.length === 1)) { var p = page("記号の説明"); legend(p.getContext("2d"), 6, L.topH, 182); out.push(p); }
+    return out;
+  }
+  function fname() { return ($("inName").value.trim() || "編み図").replace(/[\\\/:*?"<>|\s.]+/g, "_"); }
+  function download(b, n) { var a = document.createElement("a"), u = URL.createObjectURL(b); a.href = u; a.download = n; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }
+  $("pngBtn").onclick = function () {
+    var keep = SPLIT, c; SPLIT = false; try { DP = Math.max(8, Math.ceil(24 / layout().cs)); c = sheets(true)[0]; } finally { SPLIT = keep; DP = 8; } // 1マス24画素以上
+    c.toBlob(function (b) { if (!b) return setSt("outSt", "画像を作れませんでした。編み図を小さくしてみてください。", true); download(b, "編み図_" + fname() + ".png"); setSt("outSt", "画像で保存しました。"); track("amizu_png", {}); }, "image/png");
+  };
+  var printT = null;
+  function clearPrint() { clearTimeout(printT); $("printArea").textContent = ""; document.body.classList.remove("printing"); }
+  $("printBtn").onclick = function () {
+    clearPrint(); var np = layout().pages; if (np > 40) return setSt("outSt", "印刷が" + np + "枚になります(1回40枚まで)。1マスの横幅を小さくするか、段ごとの編み方を付けずに印刷してください。", true);
+    var cs = sheets(false);
+    
+    var n = 0, area = $("printArea"), run = ++runNo;
+    cs.forEach(function (c) { var im = new Image(); im.alt = ""; im.onerror = function () { setSt("outSt", "印刷用の画像を作れませんでした。編み図を小さくして、もう一度試してください。", true); }; im.onload = function () { if (run === runNo && ++n === cs.length) { document.body.classList.add("printing"); window.print(); } }; im.src = c.toDataURL("image/png"); area.appendChild(im); });
+    setSt("outSt", "印刷の画面を開きました(A4縦 " + cs.length + "枚)。"); track("amizu_print", { pages: cs.length });
+  };
+  window.addEventListener("afterprint", function () { printT = setTimeout(clearPrint, 500); });
+
+  
+
+  // ===== はじめ =====
+  $("inW").max = MAX_W; $("inH").max = MAX_H; $("sizeHint").textContent = "2〜" + MAX_W + "目、2〜" + MAX_H + "段。増やす時は、左と上に足します";
+  var tb = $("symTable"); SYM.forEach(function (m, k) { var r = tb.insertRow(), a = r.insertCell(); a.appendChild(icon(k)); r.insertCell().textContent = m.name; r.insertCell().textContent = m.how; });
+  S = blankTo(20, 20); if (window.innerWidth < 600) cell = 28;
+  var ok = false; try { ok = load(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
+  if (!ok) { first = true; $("sampleLace").onclick(); first = false; undo = []; refresh(); corner(); setSt("sizeSt", "はじめは見本が入っています。「全部消す」で、まっさらから作れます。"); } else { dirty = true; refresh(); }
+  corner(); window.addEventListener("pagehide", store);
+  if (EDITION === "full") $("pro-section").classList.add("hidden");
+})();
+</script>
+<!--UPSELL_JS_START-->
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  if (q.get("obs") === "1" || document.documentElement.classList.contains("obs")) return;
+  // 小さな案内(トースト)は、買い切り版がパソコン向けなので、マウス操作の広い画面でだけ出す
+  var pc = !!(window.matchMedia && matchMedia("(pointer:fine) and (min-width:720px)").matches);
+  var buy = document.getElementById("buyLink");
+  var pro = document.getElementById("pro-section");
+  if (!buy || !pro) return;
+  var FEATS = [], CALM = false;
+  var path = location.pathname.replace(/index\.html$/, "");
+  var KEY_CLOSED = "upsell_closed_until:" + path, KEY_SHOWN = "upsell_shown:" + path;
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function sess(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function gtagEv(name, p) { if (!window.dataLayer) return; (function () { window.dataLayer.push(arguments); })("event", name, p || {}); }
+
+  var shown = false;
+  function blocked() {
+    if (shown || sess(KEY_SHOWN) === "1") return true;
+    var until = Number(store(KEY_CLOSED) || 0);
+    return until && Date.now() < until;
+  }
+  function feats() {
+    if (FEATS.length) return FEATS;
+    var out = [];
+    var lis = pro.querySelectorAll(".feat-list li");
+    for (var i = 0; i < lis.length && out.length < 3; i++) {
+      var all = lis[i].textContent.replace(/\s+/g, " ").trim();
+      if (/スマホ|HTMLファイル|パソコンで使う/.test(all)) continue;
+      var st = lis[i].querySelectorAll("strong");
+      var t = st.length === 1 ? st[0].textContent : all.split(/[::。]/)[0];
+      t = t.replace(/[((][^()()]*[))]/g, "").replace(/\s+/g, " ").trim();
+      if (t.length > 40) t = t.slice(0, 39) + "…";
+      if (t) out.push(t);
+    }
+    return out;
+  }
+  // 「〜してください」「できません」など、失敗の表示が出ていたら案内しない
+  function failed() {
+    var els = document.querySelectorAll('[role="status"], [role="alert"], [aria-live]');
+    for (var i = 0; i < els.length; i++) {
+      if (pro.contains(els[i]) || !els[i].offsetParent) continue;
+      var tx = els[i].textContent;
+      // 「保存しました。…ください」のような成功の案内は失敗に数えない(2026-12-02、成功時に案内が出ていなかった。12/17に「開きました」「読み込みました」も成功に、「作れませんでした」を失敗にした)
+      if (/できません|ませんでした|失敗|エラー/.test(tx) || (/ください|ありません/.test(tx) && !/ました|完了/.test(tx))) return true;
+    }
+    return false;
+  }
+  function proVisible() {
+    var r = pro.getBoundingClientRect();
+    return r.top < innerHeight * 0.8 && r.bottom > 0; // 下に少しかかるだけなら「見えていない」とみなす(2026-12-17)
+  }
+  function show(trigger) {
+    if (!pc || blocked() || (trigger === "action" && failed()) || proVisible()) return;
+    var list = feats();
+    if (!list.length) return;
+    shown = true;
+    sess(KEY_SHOWN, "1");
+    var box = document.createElement("aside");
+    box.className = "upsell-toast" + (CALM ? " upsell-calm" : "");
+    box.setAttribute("aria-label", "買い切り版のご案内");
+    box.setAttribute("aria-live", "polite");
+    document.body.appendChild(box);
+    var p = document.createElement("p");
+    p.textContent = trigger === "limit" && CALM ? "件数が多いときは、パソコン用の買い切り版(¥300・税込)で続けられます:"
+      : trigger === "limit"
+      ? "この先は買い切り版の機能です。パソコン用の買い切り版(¥300・税込)なら:"
+      : CALM ? "件数が多いときや、香典返しの準備をまとめたいときのために、パソコン用の買い切り版(¥300・税込)もあります:" : "うまくできましたか? パソコン用の買い切り版(¥300・税込)なら、さらに:";
+    var ul = document.createElement("ul");
+    list.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    var a = document.createElement("a");
+    a.className = "upsell-go";
+    a.id = "upsellToastLink";
+    a.href = buy.href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "BOOTHで見る(新しいタブ)";
+    var bg = getComputedStyle(buy).backgroundColor;
+    if (bg && !/rgba?\(0, 0, 0, 0\)|transparent/.test(bg)) a.style.background = bg;
+    var x = document.createElement("button");
+    x.type = "button";
+    x.className = "upsell-x";
+    x.setAttribute("aria-label", "この案内を閉じる");
+    x.textContent = "×";
+    function close(remember) {
+      if (box.parentNode) box.parentNode.removeChild(box);
+      document.removeEventListener("keydown", onKey);
+      if (remember) store(KEY_CLOSED, String(Date.now() + 7 * 864e5));
+    }
+    // Escはページ側の操作(選択解除など)にも使われるので、案内の中にフォーカスがある時だけ閉じる
+    function onKey(e) { if (e.key === "Escape" && box.contains(document.activeElement)) close(true); }
+    x.addEventListener("click", function () { close(true); });
+    a.addEventListener("click", function () { setTimeout(function () { close(false); }, 0); });
+    document.addEventListener("keydown", onKey);
+    setTimeout(function () {
+      var note = document.createElement("small");
+      note.className = "upsell-note";
+      note.textContent = "スマホではファイルを開けない機種があります";
+      box.appendChild(x); box.appendChild(p); box.appendChild(ul); box.appendChild(a); box.appendChild(note);
+    }, 50);
+    gtagEv("upsell_show", { trigger: trigger });
+  }
+
+  // 保存・コピー・印刷・書き出しを押した直後(結果を受け取れたタイミング)
+  var OK = /保存|コピー|印刷|書き出|ダウンロード|共有|PDF/;
+  var NG = /読み込|リセット|消|削除|このブラウザに保存|確認|イメージを見る|戻/;
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("button, a[download], input[type=button], input[type=submit]") : null;
+    if (!el || el.closest("#pro-section, .upsell-toast, #anshin")) return;
+    var label = (el.textContent || el.value || "").replace(/\s+/g, " ");
+    if (!OK.test(label) || NG.test(label)) return;
+    setTimeout(function () { show("action"); }, 1500);
+  }, true);
+
+  // 無料版の上限まわり
+  // (1) ページが出す「買い切り版」の一文に、購入欄へのリンクを足す(スマホでも)。🔒のタブは薄く表示されているので入れない
+  // (2) 案内(パソコンのみ)は、はっきりした合図のときだけ出す: 🔒のクリック・買い切り版にふれたalert・
+  //     初めて出た「〜まで/のみ/以降/入っていません」の上限の一文(計算のたびに出る誘導文や、同じ文の描き直しでは出さない)
+  var SKIP = "#pro-section, .upsell-toast, .upsell-top, #anshin, a, button, label, select, option, h1, h2, h3, .badge, header, footer, nav, textarea, pre, code, [contenteditable], svg";
+  var LIMIT = /まで|のみ|以降|入っていません/;
+  var seenText = {}, ready = false;
+  function goPro(e) {
+    if (e) e.preventDefault();
+    pro.setAttribute("tabindex", "-1");
+    pro.scrollIntoView({ behavior: "smooth", block: "start" });
+    pro.focus({ preventScroll: true });
+  }
+  function linkify(root, deep) {
+    var limitHit = false;
+    var els = root.matches("p, div, span, li") ? [root] : [];
+    if (deep) els = els.concat([].slice.call(root.querySelectorAll("p, div, span, li")));
+    els.forEach(function (el) {
+      if (el.closest(SKIP) || el.closest('[role="radio"], [role="option"], [role="tab"], [role="button"], [tabindex]:not([tabindex="-1"])') || el.querySelector("a, button, p, div, li, input, label")) return;
+      // 選択肢の「○○(買い切り版)」ではなく、文として買い切り版にふれている要素だけ
+      var own = "";
+      for (var n = el.firstChild; n; n = n.nodeType === 1 && n.className === "upsell-inline" ? null : n.nextSibling) if (n.nodeType === 3) own += n.nodeValue;
+      own = own.trim();
+      if (own.indexOf("買い切り版") < 0 || /[((]買い切り版[))]$/.test(own) || /^🔒/.test(own)) return;
+      var key = own.replace(/\d+/g, "#");
+      if (ready && !seenText[key] && LIMIT.test(own) && !el.closest(".teaser, #teaser, [id$=teaser], #tz")) limitHit = true;
+      seenText[key] = 1;
+      if (el.querySelector(".upsell-inline")) return;
+      var a = document.createElement("a");
+      a.className = "upsell-inline";
+      a.href = "#pro-section";
+      a.setAttribute("aria-label", "くわしく:買い切り版の説明へ移動");
+      a.textContent = "くわしく";
+      var ar = document.createElement("span");
+      ar.setAttribute("aria-hidden", "true");
+      ar.textContent = " ↓";
+      a.appendChild(ar);
+      a.addEventListener("click", goPro);
+      el.appendChild(document.createTextNode(" "));
+      el.appendChild(a);
+    });
+    return limitHit;
+  }
+  linkify(document.body, true);
+  setTimeout(function () { ready = true; }, 1500);
+  var topLink = document.querySelector("#upsellTop a");
+  if (topLink) topLink.addEventListener("click", goPro);
+  new MutationObserver(function (ms) {
+    // 変わったところだけを調べる(足された要素はその中も、文字の変更は親要素だけ)
+    var hit = false, done = new Set();
+    function check(t, deep) {
+      if (!t || t.nodeType !== 1 || done.has(t) || t.closest(".upsell-toast")) return;
+      done.add(t);
+      if (linkify(t, deep)) hit = true;
+    }
+    ms.forEach(function (m) {
+      if (m.type === "characterData") { check(m.target.parentNode, false); return; }
+      check(m.target, false);
+      for (var i = 0; i < m.addedNodes.length; i++) if (m.addedNodes[i].nodeType === 1) check(m.addedNodes[i], true);
+    });
+    if (hit) setTimeout(function () { show("limit"); }, 800);
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("button, div, span, li") : null;
+    var first = el && el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild.nodeValue : "";
+    if (!/^\s*🔒/.test(first) || e.target.closest("#pro-section")) return;
+    if (pc) setTimeout(function () { show("limit"); }, 300); else goPro();
+  }, true);
+  var origAlert = window.alert;
+  window.alert = function (msg) {
+    var r = origAlert.apply(window, arguments);
+    if (/買い切り版/.test(String(msg))) setTimeout(function () { show("limit"); }, 300);
+    return r;
+  };
+})();
+</script>
+<!--UPSELL_JS_END-->
+</body>
+</html>
